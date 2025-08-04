@@ -51,7 +51,7 @@ What sets this project apart from traditional maze games:
 
 The project represents a perfect intersection of computer science education, modern web development practices, and engaging interactive entertainment, making it equally valuable for students learning algorithms, developers exploring web technologies, and users seeking challenging puzzle gameplay.
 
-## �🚀 Features
+## 🚀 Features
 
 ### 🎯 Random Maze Generation
 - **Algorithm**: Randomized Depth-First Search (DFS) for optimal maze generation
