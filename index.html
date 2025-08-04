@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maze Adventure</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://pyscript.net/releases/2025.7.3/core.css"
+    />
+    <script
+      type="module"
+      src="https://pyscript.net/releases/2025.7.3/core.js"
+    ></script>
+    <link rel="stylesheet" href="assets/style.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#4F46E5",
+              secondary: "#7C3AED",
+              accent: "#10B981",
+              dark: "#1E293B",
+              darker: "#0F172A",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col items-center py-8 px-4 index-page">
+    <!-- PyScript Preloader -->
+    <div class="pyscript-preloader text-center mx-auto">
+      <div class="preloader-content text-center mx-auto">
+        <div class="spinner mx-auto"></div>
+        <h1 class="preloader-title">MAZE ADVENTURE</h1>
+        <p class="preloader-subtitle">Loading Maze Creator...</p>
+        <div class="progress-bar mx-auto">
+          <div class="progress-fill"></div>
+        </div>
+        <p class="loading-dots">Please wait</p>
+      </div>
+    </div>
+    <div class="max-w-6xl w-full">
+      <header class="text-center mb-8 mt-8">
+        <h1
+          class="game-title text-4xl md:text-6xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent"
+        >
+          MAZE ADVENTURE
+        </h1>
+        <p class="text-slate-300 text-lg max-w-2xl mx-auto">
+          Choose your adventure - navigate through algorithmically generated
+          mazes or create your own challenging puzzles!
+        </p>
+      </header>
+
+      <div class="game-container rounded-2xl p-10 xl:p-14 mb-8">
+        <div class="text-center mb-10">
+          <h2 class="text-3xl font-bold mb-10 text-slate-200">
+            Select Maze Type
+          </h2>
+          <div class="flex flex-col md:flex-row justify-center gap-8">
+            <!-- Random Maze Option -->
+            <div
+              class="maze-option random-maze w-full md:w-1/3 p-8 rounded-2xl bg-gradient-to-br from-primary/10 to-secondary/10 cursor-pointer"
+            >
+              <div class="floating mx-auto mb-6 w-32 h-32">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20,20 L20,180 L180,180 L180,20 Z"
+                    fill="none"
+                    stroke="#4F46E5"
+                    stroke-width="4"
+                  />
+                  <path
+                    class="path-animation"
+                    d="M30,30 C50,50 80,40 100,30 C120,20 150,30 170,40 M170,50 C150,70 120,80 100,90 C80,100 50,90 30,80 M30,90 C40,110 60,130 80,140 C100,150 130,150 150,140 M170,130 C150,150 120,160 100,160 C80,160 50,150 30,130"
+                    fill="none"
+                    stroke="#10B981"
+                    stroke-width="3"
+                  />
+                  <circle cx="30" cy="30" r="8" fill="#10B981" />
+                  <circle cx="170" cy="170" r="8" fill="#EF4444" />
+                </svg>
+              </div>
+              <h3 class="text-2xl font-bold mb-3 text-slate-100">
+                Random Maze
+              </h3>
+              <p class="text-slate-300 mb-4">
+                Play through algorithmically generated mazes with increasing
+                difficulty levels.
+              </p>
+              <button
+                class="btn-glow bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-lg mt-2 w-full"
+              >
+                Play Now <i class="fas fa-play ml-2"></i>
+              </button>
+            </div>
+
+            <!-- Custom Maze Option -->
+            <div
+              class="maze-option custom-maze w-full md:w-1/3 p-8 rounded-2xl bg-gradient-to-br from-secondary/10 to-accent/10 cursor-pointer"
+            >
+              <div class="floating mx-auto mb-6 w-32 h-32">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                  <rect
+                    x="20"
+                    y="20"
+                    width="160"
+                    height="160"
+                    fill="none"
+                    stroke="#7C3AED"
+                    stroke-width="4"
+                  />
+                  <path
+                    class="path-animation"
+                    d="M30,30 L50,30 L50,50 L70,50 L70,70 L50,70 L50,90 L70,90 L70,110 L90,110 L90,130 L110,130 L110,110 L130,110 L130,90 L150,90 L150,70 L170,70 L170,50 L150,50 L150,30 L170,30"
+                    fill="none"
+                    stroke="#10B981"
+                    stroke-width="3"
+                  />
+                  <circle cx="30" cy="30" r="8" fill="#10B981" />
+                  <circle cx="170" cy="170" r="8" fill="#EF4444" />
+                  <rect x="90" y="50" width="20" height="20" fill="#7C3AED" />
+                  <rect x="50" y="110" width="20" height="20" fill="#7C3AED" />
+                  <rect x="130" y="130" width="20" height="20" fill="#7C3AED" />
+                </svg>
+              </div>
+              <h3 class="text-2xl font-bold mb-3 text-slate-100">
+                Custom Maze
+              </h3>
+              <p class="text-slate-300 mb-4">
+                Design your own maze challenges with custom layouts and
+                difficulty settings.
+              </p>
+              <button
+                class="btn-glow bg-accent hover:bg-accent/90 text-white font-bold py-3 px-6 rounded-lg mt-2 w-full"
+              >
+                Play Now <i class="fas fa-play ml-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <h2 class="text-3xl font-bold mb-8 text-center text-slate-200">
+            Game Features
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Feature 1 -->
+            <div class="feature-card p-6">
+              <div
+                class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-4"
+              >
+                <i class="fas fa-chart-line text-2xl text-primary"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2 text-slate-100">
+                Progressive Difficulty
+              </h3>
+              <p class="text-slate-300">
+                Mazes become increasingly complex as you advance through 10
+                challenging levels.
+              </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="feature-card p-6">
+              <div
+                class="w-16 h-16 rounded-full bg-secondary/20 flex items-center justify-center mb-4"
+              >
+                <i class="fas fa-user-cog text-2xl text-secondary"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2 text-slate-100">
+                Customizable Layouts
+              </h3>
+              <p class="text-slate-300">
+                Create and share your own maze designs with walls, traps, and
+                special items.
+              </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="feature-card p-6">
+              <div
+                class="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mb-4"
+              >
+                <i class="fas fa-trophy text-2xl text-accent"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2 text-slate-100">
+                Achievements & Stats
+              </h3>
+              <p class="text-slate-300">
+                Track your progress with detailed statistics and unlock
+                achievements.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center text-slate-500 text-sm mt-4 mb-4">
+        <p>Created with PyScript and Tailwind CSS | Maze Adventure Game</p>
+      </div>
+    </div>
+
+    <script type="py">
+      from pyscript import window, document
+      import asyncio
+
+      def navigate_to(type_str):
+        if type_str == "random":
+          # Redirect to random maze game
+          window.location.href = "maze.html"
+        else:
+          # Redirect to custom maze creator
+          window.location.href = "custom_maze.html"
+
+      def hide_preloader():
+        """Hide the preloader with a smooth transition"""
+        document.body.classList.add('pyscript-ready')
+
+      # Set up event listeners
+      def setup_navigation():
+        random_maze = document.querySelector('.random-maze')
+        custom_maze = document.querySelector('.custom-maze')
+
+        if random_maze:
+          random_maze.onclick = lambda event: navigate_to("random")
+        if custom_maze:
+          custom_maze.onclick = lambda event: navigate_to("custom")
+
+      async def initialize_app():
+        """Initialize the application and hide preloader"""
+        # Wait a moment for smooth loading experience
+        await asyncio.sleep(0.5)
+
+        # Set up navigation
+        setup_navigation()
+
+        # Hide preloader now that PyScript is ready
+        hide_preloader()
+
+      # Start the initialization
+      asyncio.create_task(initialize_app())
+    </script>
+  </body>
+</html>

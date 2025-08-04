@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Maze Creator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://pyscript.net/releases/2025.7.3/core.css">
+    <script type="module" src="https://pyscript.net/releases/2025.7.3/core.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#7C3AED',
+                        accent: '#10B981',
+                        dark: '#1E293B',
+                        darker: '#0F172A',
+                        player: '#10B981',
+                        exit: '#EF4444',
+                        path: '#1E293B',
+                        wall: '#334155'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 game-page">
+    <!-- PyScript Preloader -->
+    <div class="pyscript-preloader text-center mx-auto">
+        <div class="preloader-content text-center mx-auto">
+            <div class="spinner mx-auto"></div>
+            <h1 class="preloader-title">MAZE ADVENTURE</h1>
+            <p class="preloader-subtitle">Loading Maze Creator...</p>
+            <div class="progress-bar mx-auto">
+                <div class="progress-fill"></div>
+            </div>
+            <p class="loading-dots">Initializing editor</p>
+        </div>
+    </div>
+    
+    <div id="toast-container"></div>
+    
+    <div class="max-w-6xl w-full">
+        <header class="flex justify-between items-center mt-8 mb-8">
+            <div>
+                <h1 class="game-title text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+                    MAZE ADVENTURE
+                </h1>
+                <p class="text-slate-400">Custom Maze Creator</p>
+            </div>
+            <a href="index.html" class="btn-glow bg-secondary hover:bg-secondary/90 text-white font-bold py-2 px-5 rounded-lg flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i> Back
+            </a>
+        </header>
+
+        <div class="game-container rounded-2xl p-10 mb-8">
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-slate-700 mb-6">
+                <button class="nav-tab active px-6 py-3 text-lg" data-tab="create-tab">Create New Maze</button>
+                <button class="nav-tab px-6 py-3 text-lg" data-tab="browse-tab">My Mazes</button>
+            </div>
+            
+            <!-- Create Tab -->
+            <div id="create-tab" class="tab-content active">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 editor-container">
+                    <div class="lg:col-span-2">
+                        <!-- Dimension Selection -->
+                        <div class="stats-card p-5 mb-6">
+                            <h3 class="text-xl font-bold mb-6 text-slate-200">Select Maze Dimension</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="dimension-card p-4 rounded-xl bg-slate-800/50 text-center selected" data-size="8">
+                                    <div class="dimension-icon text-4xl mb-3 text-primary">
+                                        <i class="fas fa-border-all"></i>
+                                    </div>
+                                    <h4 class="font-bold mb-1">8x8</h4>
+                                    <p class="text-sm text-slate-400">Beginner</p>
+                                </div>
+                                <div class="dimension-card p-4 rounded-xl bg-slate-800/50 text-center" data-size="10">
+                                    <div class="dimension-icon text-4xl mb-3 text-secondary">
+                                        <i class="fas fa-border-all"></i>
+                                    </div>
+                                    <h4 class="font-bold mb-1">10x10</h4>
+                                    <p class="text-sm text-slate-400">Intermediate</p>
+                                </div>
+                                <div class="dimension-card p-4 rounded-xl bg-slate-800/50 text-center" data-size="12">
+                                    <div class="dimension-icon text-4xl mb-3 text-accent">
+                                        <i class="fas fa-border-all"></i>
+                                    </div>
+                                    <h4 class="font-bold mb-1">12x12</h4>
+                                    <p class="text-sm text-slate-400">Advanced</p>
+                                </div>
+                                <div class="dimension-card p-4 rounded-xl bg-slate-800/50 text-center" data-size="15">
+                                    <div class="dimension-icon text-4xl mb-3 text-red-500">
+                                        <i class="fas fa-border-all"></i>
+                                    </div>
+                                    <h4 class="font-bold mb-1">15x15</h4>
+                                    <p class="text-sm text-slate-400">Expert</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Maze Editor -->
+                        <div class="stats-card p-5">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-slate-200">Design Your Maze</h3>
+                                <div class="flex gap-2">
+                                    <button id="clear-btn" class="btn-glow bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-4 rounded-lg text-sm">
+                                        Clear Walls
+                                    </button>
+                                    <button id="validate-btn" class="btn-glow bg-accent hover:bg-accent/90 text-white font-bold py-2 px-4 rounded-lg text-sm">
+                                        Validate Path
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="grid-container bg-darker rounded-xl p-4 flex justify-center">
+                                <div id="maze-grid" class="grid gap-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <!-- Design Tools -->
+                        <div class="stats-card p-5 mb-6">
+                            <h3 class="text-xl font-bold mb-4 text-slate-200">Design Tools</h3>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button class="tool-btn bg-slate-800 py-4 rounded-lg flex flex-col items-center justify-center" data-tool="start">
+                                    <i class="fas fa-play-circle text-green-400 text-2xl mb-2"></i>
+                                    <span>Start</span>
+                                </button>
+                                <button class="tool-btn bg-slate-800 py-4 rounded-lg flex flex-col items-center justify-center" data-tool="wall">
+                                    <i class="fas fa-square text-purple-500 text-2xl mb-2"></i>
+                                    <span>Wall</span>
+                                </button>
+                                <button class="tool-btn bg-slate-800 py-4 rounded-lg flex flex-col items-center justify-center" data-tool="end">
+                                    <i class="fas fa-flag text-red-500 text-2xl mb-2"></i>
+                                    <span>Exit</span>
+                                </button>
+                            </div>
+                            
+                        </div>
+                        
+                        <!-- Maze Details -->
+                        <div class="stats-card p-5 mb-6">
+                            <h3 class="text-xl font-bold mb-4 text-slate-200">Maze Details</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-slate-300 mb-2">Maze Name</label>
+                                    <input type="text" id="maze-name" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Enter maze name" value="My Custom Maze">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-300 mb-2">Description</label>
+                                    <textarea id="maze-desc" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Describe your maze" rows="2">A challenging custom maze</textarea>
+                                </div>
+                                <div class="flex gap-3">
+                                    <button id="save-maze-btn" class="btn-glow bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-lg flex-1">
+                                        Save Maze
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Legend -->
+                        <div class="stats-card p-5">
+                            <h3 class="text-xl font-bold mb-4 text-slate-200">Legend</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-slate-800 rounded-full flex items-center justify-center">
+                                        <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                    </div>
+                                    <span>Start Position</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center">
+                                        <div class="w-4 h-4 bg-red-500 rounded-lg"></div>
+                                    </div>
+                                    <span>Exit Position</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded"></div>
+                                    <span>Wall</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-slate-800 rounded"></div>
+                                    <span>Path</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Browse Tab -->
+            <div id="browse-tab" class="tab-content">
+                <div class="stats-card p-5 mb-6">
+                    <h3 class="text-xl font-bold mb-4 text-slate-200">My Created Mazes</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="maze-list">
+                        <!-- Maze cards will be dynamically inserted here -->
+                    </div>
+                    
+                    <div class="text-center py-8" id="no-mazes-message">
+                        <i class="fas fa-inbox text-5xl text-slate-700 mb-4"></i>
+                        <h4 class="text-xl font-semibold text-slate-400">No Mazes Created Yet</h4>
+                        <p class="text-slate-600 mt-2">Create your first maze using the "Create New Maze" tab</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="text-center text-slate-500 text-sm mt-4 mb-4">
+            <p>Created with PyScript and Tailwind CSS | Maze Adventure Game</p>
+        </footer>
+    </div>
+
+    <script type="py" src="scripts/custom_maze.py"></script>
+</body>
+</html>

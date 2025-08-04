@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Custom Maze</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://pyscript.net/releases/2025.7.3/core.css">
+    <script type="module" src="https://pyscript.net/releases/2025.7.3/core.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#7C3AED',
+                        accent: '#10B981',
+                        dark: '#1E293B',
+                        darker: '#0F172A',
+                        player: '#10B981',
+                        exit: '#EF4444',
+                        path: '#1E293B',
+                        wall: '#334155'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 game-page">
+    <!-- PyScript Preloader -->
+    <div class="pyscript-preloader text-center mx-auto">
+        <div class="preloader-content text-center mx-auto">
+            <div class="spinner mx-auto"></div>
+            <h1 class="preloader-title">MAZE ADVENTURE</h1>
+            <p class="preloader-subtitle">Loading Maze Creator...</p>
+            <div class="progress-bar mx-auto">
+                <div class="progress-fill"></div>
+            </div>
+            <p class="loading-dots">Preparing game</p>
+        </div>
+    </div>
+    
+    <div id="toast-container"></div>
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+    
+    <div class="max-w-6xl w-full">
+        <header class="flex justify-between items-center mb-8 mt-8">
+            <div>
+                <h1 class="game-title text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+                    MAZE ADVENTURE
+                </h1>
+                <p class="text-slate-400">Custom Maze Challenge</p>
+            </div>
+            <a href="custom_maze.html" class="btn-glow bg-secondary hover:bg-secondary/90 text-white font-bold py-2 px-5 rounded-lg flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Creator 
+            </a>
+        </header>
+
+        <div class="game-container rounded-2xl p-10 mb-8">
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="md:w-2/3">
+                    <div class="level-indicator rounded-lg p-4 mb-4 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold text-slate-300">Maze Name</h3>
+                            <p class="text-2xl font-bold" id="maze-name">Loading...</p>
+                        </div>
+                        <div class="text-right">
+                            <h3 class="text-lg font-semibold text-slate-300">Moves</h3>
+                            <p class="text-2xl font-bold" id="moves-display">0</p>
+                        </div>
+                    </div>
+
+                    <!-- all the best text -->
+                     <div class="text-center mt-12">
+                        <h3 class="text-2xl font-bold text-center text-slate-200 mb-2 ">All the Best!</h3>
+                        <p class="text-center text-slate-300 mb-4">
+                            <i class="fas fa-info-circle mr-2"></i> Use the controls below to navigate the maze.
+                        </p>
+                     </div>
+                    
+                    <div class="bg-darker rounded-xl p-6 flex justify-center">
+                        <div id="maze-container" class="grid gap-1"></div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3 justify-center mt-6">
+                        <button id="play-again-btn" class="btn-glow bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-lg flex items-center">
+                            <i class="fas fa-redo mr-2"></i> Play Again
+                        </button>
+                        <button id="new-maze-btn" class="btn-glow bg-accent hover:bg-accent/90 text-white font-bold py-3 px-6 rounded-lg flex items-center">
+                            New Maze <i class="fas fa-plus ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/3">
+                    <div class="stats-card rounded-xl p-5 mb-6">
+                        <h3 class="text-xl font-bold mb-4 text-center text-slate-200">Maze Info</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300">Size:</span>
+                                <span class="font-bold" id="maze-size">Loading...</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300">Created:</span>
+                                <span class="font-bold" id="maze-created">Loading...</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300">Best Moves:</span>
+                                <span class="font-bold" id="best-moves">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card rounded-xl p-5 mb-6">
+                        <h3 class="text-xl font-bold mb-4 text-center text-slate-200">Controls</h3>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div></div>
+                            <button id="up-btn" class="key-control py-3 rounded-lg font-bold">
+                                <i class="fas fa-arrow-up"></i>
+                            </button>
+                            <div></div>
+                            
+                            <button id="left-btn" class="key-control py-3 rounded-lg font-bold">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <button id="down-btn" class="key-control py-3 rounded-lg font-bold">
+                                <i class="fas fa-arrow-down"></i>
+                            </button>
+                            <button id="right-btn" class="key-control py-3 rounded-lg font-bold">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <p class="text-center mt-4 text-slate-300">Use arrow keys or buttons to move</p>
+                    </div>
+                    
+                    <div class="stats-card rounded-xl p-5">
+                        <h3 class="text-xl font-bold mb-3 text-center text-slate-200">How to Play</h3>
+                        <ul class="space-y-2 text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-xs mt-1.5 text-primary"></i>
+                                <span>Navigate from <span class="text-green-400">start</span> to <span class="text-red-400">exit</span></span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-xs mt-1.5 text-primary"></i>
+                                <span>Avoid <span class="text-purple-400">purple walls</span></span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-xs mt-1.5 text-primary"></i>
+                                <span>Complete the maze in as few moves as possible</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-xs mt-1.5 text-primary"></i>
+                                <span>Press "Play Again" to restart</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="text-center text-slate-500 text-sm mt-4">
+            <p>Created with PyScript and Tailwind CSS | Maze Adventure Game</p>
+        </footer>
+    </div>
+
+    <script type="py" src="./scripts/play_custom_maze.py"></script>
+</body>
+</html>
